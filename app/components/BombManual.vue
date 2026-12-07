@@ -1,5 +1,8 @@
 <script setup lang="ts">
-const language = ref<'en' | 'ko'>('en')
+import { useAppLanguage } from '~/composables/useAppLanguage'
+const { language: appLanguage, t } = useAppLanguage()
+const language = ref<'en' | 'ko'>(appLanguage.value)
+watch(appLanguage, value => { language.value = value })
 const korean = computed(() => language.value === 'ko')
 const manualUrl = computed(() => `/manuals/defusal-field-manual${korean.value ? '-ko' : ''}.pdf`)
 </script>
@@ -15,8 +18,8 @@ const manualUrl = computed(() => `/manuals/defusal-field-manual${korean.value ? 
       <span class="dossier-code">DP-10.1{{ korean ? '-KO' : '' }} · FINAL PROTOCOL</span>
     </div>
     <div class="dossier-access">
-      <label class="dossier-language">Manual language
-        <select v-model="language" aria-label="Manual language"><option value="en" lang="en">English</option><option value="ko" lang="ko">한국어</option></select>
+      <label class="dossier-language">{{ t('Manual language') }}
+        <select v-model="language" :aria-label="t('Manual language')"><option value="en" lang="en">English</option><option value="ko" lang="ko">한국어</option></select>
       </label>
       <p class="dossier-meta">CASE FILE DP-10.1{{ korean ? '-KO' : '' }} · 7 PAGES</p>
       <h3>{{ korean ? '기술 담당자용 관리본' : 'The expert’s copy' }}</h3>

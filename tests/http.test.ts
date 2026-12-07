@@ -1,3 +1,4 @@
+import { randomFleet } from '../shared/types/battleship.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as h3 from 'h3'
@@ -103,5 +104,26 @@ test('real lobby HTTP handlers arm a bomb, isolate roles, accept defuser input, 
   const returnedMaze = await (await request({ type: 'return' }, hostCookie)).json() as LobbyView
   assert.equal(returnedMaze.pacman, null)
   assert.equal(returnedMaze.code, room.code)
+
+  await request({ type: 'select', game: 'battleship' }, hostCookie)
+  await request({ type: 'ready', ready: true }, hostCookie)
+  await request({ type: 'ready', ready: true }, guestCookie)
+  const naval = await (await request({ type: 'start' }, hostCookie)).json() as LobbyView
+  assert.equal(naval.battleship!.status, 'placement')
+  for (const cookie of [hostCookie, guestCookie]) {
+    const deployed = await request({ type: 'battleship', move: 'deploy', matchId: naval.battleship!.id, revision: 0, fleet: randomFleet() }, cookie)
+    assert.equal(deployed.status, 200)
+  }
+  const battle = (await (await request(undefined, hostCookie)).json() as LobbyView).battleship!
+  assert.equal(battle.status, 'active')
+  assert.equal(battle.fleet.length, 5)
+  assert.deepEqual(battle.enemyFleet, [])
+  const turnCookie = battle.turn === room.selfId ? hostCookie : guestCookie
+  const fired = await request({ type: 'battleship', move: 'fire', matchId: battle.id, revision: battle.revision, cell: 0 }, turnCookie)
+  assert.equal(fired.status, 200)
+  assert.equal((await fired.json() as LobbyView).battleship!.shots.length, 1)
+  await request({ type: 'leave' }, guestCookie)
+  assert.equal((await (await request(undefined, hostCookie)).json() as LobbyView).battleship, null, 'leaving returns the other captain to shore')
+
 
 })

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useAppLanguage } from '~/composables/useAppLanguage'
+const { t } = useAppLanguage()
 import { MAZE, MAZE_WIDTH, MAZE_HEIGHT, isPassage } from '#shared/pacman-rules'
 import type { Direction } from '#shared/types/pacman'
 import { useLobbyStore } from '~/stores/lobby'
@@ -76,20 +78,20 @@ onBeforeUnmount(() => {
   <div class="lounge theme-arcade maze-page min-h-dvh">
     <main v-if="match" class="maze-wrap">
       <header class="maze-heading">
-        <div><p class="eyebrow muted">{{ match.players.length === 1 ? 'SOLO TEST' : 'TWO PLAYERS · ONE MAZE' }}</p><h1>Dual Pac-Man<span>.</span></h1></div>
-        <button class="icon-button" :aria-label="lobby.isHost ? 'Return room to lobby' : 'Leave game'" @click="showExit = true"><AppIcon name="exit" /></button>
+        <div><p class="eyebrow muted">{{ match.players.length === 1 ? t('SOLO TEST') : t('TWO PLAYERS · ONE MAZE') }}</p><h1>{{ t('Dual Pac-Man') }}<span>.</span></h1></div>
+        <button class="icon-button" :aria-label="lobby.isHost ? t('Return room to lobby') : t('Leave game')" @click="showExit = true"><AppIcon name="exit" /></button>
       </header>
-      <section class="maze-scoreboard" aria-label="Game status">
-        <div><span>SCORE</span><strong>{{ String(match.score).padStart(5, '0') }}</strong></div>
-        <div><span>PELLETS</span><strong>{{ remaining }}</strong></div>
-        <div><span>TEAM LIVES</span><strong :aria-label="`${match.lives} lives remaining`" class="maze-lives"><i v-for="n in 3" :key="n" :class="{ spent: n > match.lives }" aria-hidden="true">♥</i></strong></div>
+      <section class="maze-scoreboard" :aria-label="t('Game status')">
+        <div><span>{{ t('SCORE') }}</span><strong>{{ String(match.score).padStart(5, '0') }}</strong></div>
+        <div><span>{{ t('PELLETS') }}</span><strong>{{ remaining }}</strong></div>
+        <div><span>{{ t('TEAM LIVES') }}</span><strong :aria-label="t('{count} lives remaining', { count: match.lives })" class="maze-lives"><i v-for="n in 3" :key="n" :class="{ spent: n > match.lives }" aria-hidden="true">♥</i></strong></div>
       </section>
       <div class="maze-players">
-        <span v-for="player in match.players" :key="player.id"><b :style="{ background: colors[player.slot] }">{{ player.slot + 1 }}</b>{{ player.name }}<small v-if="player.id === lobby.room?.selfId">YOU</small></span>
+        <span v-for="player in match.players" :key="player.id"><b :style="{ background: colors[player.slot] }">{{ player.slot + 1 }}</b>{{ player.name }}<small v-if="player.id === lobby.room?.selfId">{{ t('YOU') }}</small></span>
       </div>
-      <p v-if="lobby.error" class="form-error mb-3" role="alert">{{ lobby.error }}</p>
+      <p v-if="lobby.error" class="form-error mb-3" role="alert">{{ t(lobby.error) }}</p>
       <div class="maze-board" @pointerdown="touchStart" @pointermove="touchMove" @pointerup="gesture = null" @pointercancel="gesture = null">
-        <svg :viewBox="`0 0 ${MAZE_WIDTH} ${MAZE_HEIGHT}`" role="img" :aria-label="`Maze with ${remaining} pellets. You control player ${(me?.slot ?? 0) + 1}. Use the direction buttons below.`">
+        <svg :viewBox="`0 0 ${MAZE_WIDTH} ${MAZE_HEIGHT}`" role="img" :aria-label="t('Maze with {count} pellets. You control player {player}. Use the direction buttons below.', { count: remaining, player: (me?.slot ?? 0) + 1 })">
           <rect :width="MAZE_WIDTH" :height="MAZE_HEIGHT" rx=".5" fill="#090e1b" />
           <g fill="#17223e"><rect v-for="wall in walls" :key="`${wall.x}-${wall.y}`" :x="wall.x" :y="wall.y" width="1" height="1" /></g>
           <path :d="outlines" stroke="#637fe4" stroke-width=".1" stroke-linecap="round" />
@@ -107,32 +109,32 @@ onBeforeUnmount(() => {
           </g>
         </svg>
         <div v-if="match.status !== 'active' || match.paused || lobby.connection !== 'live' || match.countdown" class="maze-overlay" role="status" aria-live="polite">
-          <template v-if="match.status !== 'active'"><span class="eyebrow">{{ match.status === 'won' ? 'MAZE COMPLETE' : 'OUT OF LIVES' }}</span><strong>{{ match.status === 'won' ? 'Clean sweep.' : 'Game over.' }}</strong><span>{{ match.score }} points</span></template>
-          <template v-else-if="lobby.connection !== 'live'"><strong>Reconnecting…</strong></template>
-          <template v-else-if="match.paused"><strong>Game paused.</strong><span>{{ teammateLeft ? 'Your teammate left. Return to the lobby to play again.' : 'Waiting for your teammate to reconnect.' }}</span></template>
-          <template v-else><span class="eyebrow">GET READY</span><strong>{{ match.countdown }}</strong><span>Choose your direction</span></template>
+          <template v-if="match.status !== 'active'"><span class="eyebrow">{{ match.status === 'won' ? t('MAZE COMPLETE') : t('OUT OF LIVES') }}</span><strong>{{ match.status === 'won' ? t('Clean sweep.') : t('Game over.') }}</strong><span>{{ t('{count} points', { count: match.score }) }}</span></template>
+          <template v-else-if="lobby.connection !== 'live'"><strong>{{ t('Reconnecting…') }}</strong></template>
+          <template v-else-if="match.paused"><strong>{{ t('Game paused.') }}</strong><span>{{ teammateLeft ? t('Your teammate left. Return to the lobby to play again.') : t('Waiting for your teammate to reconnect.') }}</span></template>
+          <template v-else><span class="eyebrow">{{ t('GET READY') }}</span><strong>{{ match.countdown }}</strong><span>{{ t('Choose your direction') }}</span></template>
         </div>
       </div>
-      <div v-if="teammateLeft && match.status === 'active'" class="maze-results"><button class="button button-primary" :disabled="lobby.busy" @click="exitGame">Back to lobby</button></div>
+      <div v-if="teammateLeft && match.status === 'active'" class="maze-results"><button class="button button-primary" :disabled="lobby.busy" @click="exitGame">{{ t('Back to lobby') }}</button></div>
       <template v-else-if="match.status === 'active'">
-        <p class="maze-hint" role="status">{{ match.powered ? `Eat the ghosts · ${match.powerSeconds}s` : 'Swipe the maze or tap a direction' }}</p>
-        <div class="maze-dpad" aria-label="Movement controls">
-          <button v-for="control in controls" :key="control.direction" :class="[control.direction, { chosen: wanted === control.direction }]" :disabled="!controllable" :aria-label="`Move ${control.direction}`" :title="control.key" @pointerdown.prevent="steer(control.direction)" @click="steer(control.direction)">{{ control.arrow }}</button>
+        <p class="maze-hint" role="status">{{ match.powered ? t('Eat the ghosts · {count}s', { count: match.powerSeconds }) : t('Swipe the maze or tap a direction') }}</p>
+        <div class="maze-dpad" :aria-label="t('Movement controls')">
+          <button v-for="control in controls" :key="control.direction" :class="[control.direction, { chosen: wanted === control.direction }]" :disabled="!controllable" :aria-label="t(`Move ${control.direction}`)" :title="control.key" @pointerdown.prevent="steer(control.direction)" @click="steer(control.direction)">{{ control.arrow }}</button>
           <span class="dpad-center" :style="{ color: colors[me?.slot ?? 0] }">P{{ (me?.slot ?? 0) + 1 }}</span>
         </div>
       </template>
       <div v-else class="maze-results">
-        <button v-if="lobby.connectedPlayers.length > 1" class="button button-secondary" :disabled="lobby.busy || lobby.connection !== 'live'" @click="lobby.act({ type: 'ready', ready: !lobby.self?.ready })">{{ lobby.self?.ready ? 'Ready' : 'Ready up' }}</button>
-        <button v-if="lobby.isHost" class="button button-primary" :disabled="!readyForReplay" @click="lobby.act({ type: 'start' })">Play again</button>
-        <p v-else class="small-note">Waiting for the host.</p>
-        <button class="button button-secondary" :disabled="lobby.busy" @click="exitGame">{{ lobby.isHost ? 'Lobby' : 'Leave room' }}</button>
+        <button v-if="lobby.connectedPlayers.length > 1" class="button button-secondary" :disabled="lobby.busy || lobby.connection !== 'live'" @click="lobby.act({ type: 'ready', ready: !lobby.self?.ready })">{{ lobby.self?.ready ? t('Ready') : t('Ready up') }}</button>
+        <button v-if="lobby.isHost" class="button button-primary" :disabled="!readyForReplay" @click="lobby.act({ type: 'start' })">{{ t('Play again') }}</button>
+        <p v-else class="small-note">{{ t('Waiting for the host.') }}</p>
+        <button class="button button-secondary" :disabled="lobby.busy" @click="exitGame">{{ lobby.isHost ? t('Lobby') : t('Leave room') }}</button>
       </div>
     </main>
-    <p v-else class="p-8" role="status">Opening game…</p>
-    <AppDialog v-if="showExit" title="Leave the maze?" theme="arcade" @close="showExit = false">
-      <p class="small-note mb-5">{{ lobby.isHost ? 'Return both players to the lobby.' : 'Your teammate can return to the lobby and start another round.' }}</p>
-      <p v-if="lobby.error" class="form-error mb-4" role="alert">{{ lobby.error }}</p>
-      <div class="grid grid-cols-2 gap-3"><button class="button button-secondary" @click="showExit = false">Keep playing</button><button class="button button-primary" :disabled="lobby.busy" @click="exitGame">{{ lobby.isHost ? 'Lobby' : 'Leave room' }}</button></div>
+    <p v-else class="p-8" role="status">{{ t('Opening game…') }}</p>
+    <AppDialog v-if="showExit" :title="t('Leave the maze?')" theme="arcade" @close="showExit = false">
+      <p class="small-note mb-5">{{ lobby.isHost ? t('Return both players to the lobby.') : t('Your teammate can return to the lobby and start another round.') }}</p>
+      <p v-if="lobby.error" class="form-error mb-4" role="alert">{{ t(lobby.error) }}</p>
+      <div class="grid grid-cols-2 gap-3"><button class="button button-secondary" @click="showExit = false">{{ t('Keep playing') }}</button><button class="button button-primary" :disabled="lobby.busy" @click="exitGame">{{ lobby.isHost ? t('Lobby') : t('Leave room') }}</button></div>
     </AppDialog>
   </div>
 </template>

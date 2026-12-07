@@ -1,5 +1,5 @@
 <script setup lang="ts">
-useHead({ title: 'Choose a direction — Common Room' })
+useHead({ title: 'Choose a direction — 둘이서' })
 const directions = [
   { id: 'arcade', title: 'The arcade lounge', label: 'PLAYFUL · SOCIAL · WARM', first: 'Great games.', second: 'Better together.', room: 'Bring your people.', description: 'Charcoal, soft lime, rounded panels, and a little personality. A casual home for competitive friends.' },
   { id: 'console', title: 'The clean console', label: 'CALM · CLEAR · CONSIDERED', first: 'A place to play.', second: 'A reason to connect.', room: 'Your room, your rules.', description: 'Cool white, confident blue, and crisp structure. An easy-to-read collection with a polished, app-like feel.' },

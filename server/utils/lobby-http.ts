@@ -1,3 +1,4 @@
+import { BattleshipError } from './battleship.ts'
 import { PacmanError } from './pacman.ts'
 import type { H3Event } from 'h3'
 import { createError, getCookie, getHeader, getRequestIP, getRequestURL, setCookie } from 'h3'
@@ -28,7 +29,7 @@ export function writeSession(event: H3Event, token: string) {
 export function withRoomErrors<T>(operation: () => T): T {
   try { return operation() }
   catch (error) {
-    if (error instanceof RoomError || error instanceof BombError || error instanceof PacmanError) throw createError({ statusCode: error.statusCode, statusMessage: error.message })
+    if (error instanceof BattleshipError || error instanceof RoomError || error instanceof BombError || error instanceof PacmanError) throw createError({ statusCode: error.statusCode, statusMessage: error.message })
     throw error
   }
 }

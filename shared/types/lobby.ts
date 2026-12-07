@@ -1,3 +1,4 @@
+import type { BattleshipCommand, BattleshipView } from './battleship.ts'
 import type { PacmanCommand, PacmanView } from './pacman.ts'
 import type { BombCommand, BombView } from './bomb.ts'
 
@@ -15,18 +16,20 @@ export interface LobbyView {
   hostId: string
   selfId: string
   players: PlayerView[]
-  selectedGame: 'defusal' | 'dual-pacman' | null
+  selectedGame: 'defusal' | 'dual-pacman' | 'battleship' | null
   stage: number
   match: BombView | null
+  battleship: BattleshipView | null
   pacman: PacmanView | null
 }
 
 export type LobbyAction =
   | { type: 'ready'; ready: boolean }
-  | { type: 'select'; game: 'defusal' | 'dual-pacman' }
+  | { type: 'select'; game: 'defusal' | 'dual-pacman' | 'battleship' }
   | { type: 'stage'; stage: number }
   | { type: 'leave' }
   | { type: 'start'; seedMode?: 'new' | 'retry' }
   | { type: 'return' }
   | BombCommand
   | PacmanCommand
+  | BattleshipCommand

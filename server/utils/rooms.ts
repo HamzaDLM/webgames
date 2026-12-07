@@ -1,3 +1,4 @@
+import { createBattleship, applyBattleshipCommand, battleshipView, type BattleshipState } from './battleship.ts'
 import type { PlayerIdentity } from './allowed-players.ts'
 import { BOMB_STAGE } from '../../shared/bomb-rules.ts'
 import { applyPacmanCommand, createPacman, pacmanView, tickPacman, type PacmanState } from './pacman.ts'
@@ -24,11 +25,12 @@ interface Room {
   code: string
   players: Player[]
   hostId: string
-  selectedGame: 'defusal' | 'dual-pacman' | null
+  selectedGame: 'defusal' | 'dual-pacman' | 'battleship' | null
   stage: number
   revision: number
   touched: number
   match: BombState | null
+  battleship: BattleshipState | null
   pacman: PacmanState | null
 }
 
@@ -96,6 +98,7 @@ export function createRoomService(now: () => number = Date.now) {
       code: room.code, revision: room.revision, hostId: room.hostId, selfId: player.id,
       players: room.players.map(({ id, seat, name, ready, connected }) => ({ id, seat, name, ready, connected })),
       selectedGame: room.selectedGame, stage: room.stage,
+      battleship: room.battleship ? battleshipView(room.battleship, player.id, room.players.filter(p => p.connected).map(p => p.id)) : null,
       pacman: room.pacman ? pacmanView(room.pacman) : null,
       match: room.match ? bombView(room.match, room.match.defuserId === player.id ? room.match.solo ? 'solo' : 'defuser' : 'expert', now()) : null,
     }
@@ -120,7 +123,7 @@ export function createRoomService(now: () => number = Date.now) {
     let room = rooms.values().next().value as Room | undefined
     if (!room) {
       // A fresh ID lets clients distinguish this room from one lost on server restart.
-      room = { code: randomBytes(8).toString('hex'), players: [], hostId: '', selectedGame: null, stage: BOMB_STAGE.level, revision: 0, touched: now(), match: null, pacman: null }
+      room = { code: randomBytes(8).toString('hex'), players: [], hostId: '', selectedGame: null, stage: BOMB_STAGE.level, revision: 0, touched: now(), match: null, pacman: null, battleship: null }
       rooms.set(room.code, room)
     }
     const expired = room.players.filter(p => !p.connected && now() - p.lastSeen > reconnectWindow)
@@ -128,6 +131,7 @@ export function createRoomService(now: () => number = Date.now) {
       // New devices get fresh identities; never inherit control of someone else's match.
       for (const player of expired) sessions.delete(player.token)
       room.players = room.players.filter(p => !expired.includes(p))
+      room.battleship = null
       room.match = null
       room.pacman = null
       room.players.forEach(p => { p.ready = false })
@@ -135,7 +139,7 @@ export function createRoomService(now: () => number = Date.now) {
       publish(room)
     }
     if (room.players.length >= ROOM_CAPACITY) return fail(409, 'Both player spots are occupied. Waiting for a spot…')
-    if (room.match?.status === 'active' || room.pacman?.status === 'active') return fail(409, 'A game is in progress. You’ll join when it ends.')
+    if (room.match?.status === 'active' || room.pacman?.status === 'active' || (room.battleship && room.battleship.status !== 'finished')) return fail(409, 'A game is in progress. You’ll join when it ends.')
     const seat = identity?.seat ?? (room.players.some(p => p.seat === 1) ? 2 : 1)
     if (room.players.some(p => p.seat === seat)) return fail(409, 'Your player is still connected. Please try again shortly.')
     return addPlayer(room, seat, identity)
@@ -145,8 +149,9 @@ export function createRoomService(now: () => number = Date.now) {
     if (!input || typeof input !== 'object' || !('type' in input)) return fail(400, 'Unknown lobby action.')
     const action = input as LobbyAction
     player.lastSeen = now()
-    if ((room.match?.status === 'active' || room.pacman?.status === 'active') && ['select', 'stage', 'start', 'ready'].includes(action.type)) return fail(409, 'Finish or leave the current game first.')
+    if ((room.match?.status === 'active' || room.pacman?.status === 'active' || (room.battleship && room.battleship.status !== 'finished')) && ['select', 'stage', 'start', 'ready'].includes(action.type)) return fail(409, 'Finish or leave the current game first.')
     if (action.type === 'leave') {
+      if (room.battleship) { room.battleship = null; room.players.forEach(p => { p.ready = false }) }
       sessions.delete(token)
       streams.delete(token)
       room.players = room.players.filter(p => p.id !== player.id)
@@ -157,8 +162,9 @@ export function createRoomService(now: () => number = Date.now) {
       player.ready = action.ready
     } else if (action.type === 'select') {
       if (player.id !== room.hostId) return fail(403, 'Only the host can choose a game.')
-      if (action.game !== 'defusal' && action.game !== 'dual-pacman') return fail(400, 'That game is not available yet.')
+      if (action.game !== 'defusal' && action.game !== 'dual-pacman' && action.game !== 'battleship') return fail(400, 'That game is not available yet.')
       if (room.players.filter(p => p.connected).length < MIN_PLAYERS_TO_SELECT) return fail(409, 'Wait for a player to connect before choosing a game.')
+      room.battleship = null
       room.match = null
       room.pacman = null
       room.selectedGame = action.game
@@ -176,7 +182,12 @@ export function createRoomService(now: () => number = Date.now) {
       const connected = room.players.filter(p => p.connected)
       if (!player.connected || connected.length < MIN_PLAYERS_TO_SELECT) return fail(409, 'Wait for players to connect.')
       if (connected.length > 1 && connected.some(p => !p.ready)) return fail(409, 'Both players must be ready.')
-      if (room.selectedGame === 'dual-pacman') {
+      if (room.selectedGame === 'battleship') {
+        room.match = null
+        room.pacman = null
+        room.battleship = createBattleship(connected.map(p => ({ id: p.id, name: p.name })))
+      } else if (room.selectedGame === 'dual-pacman') {
+        room.battleship = null
         room.match = null
         room.pacman = createPacman(connected.map(p => ({ id: p.id, name: p.name, slot: p.seat - 1 })), now())
       } else {
@@ -187,9 +198,13 @@ export function createRoomService(now: () => number = Date.now) {
       }
     } else if (action.type === 'return') {
       if (player.id !== room.hostId) return fail(403, 'Only the host can return the room to the lobby.')
+      room.battleship = null
       room.match = null
       room.pacman = null
       room.players.forEach(p => { p.ready = false })
+    } else if (action.type === 'battleship') {
+      if (!room.battleship) return fail(409, 'Set sail first.')
+      applyBattleshipCommand(room.battleship, player.id, action, room.players.filter(p => p.connected).map(p => p.id))
     } else if (action.type === 'pacman') {
       if (!room.pacman) return fail(409, 'Start Dual Pac-Man first.')
       applyPacmanCommand(room.pacman, player.id, action)

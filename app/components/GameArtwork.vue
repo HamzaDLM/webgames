@@ -47,11 +47,13 @@ const artworkId = useId()
       </svg>
       <span v-if="!plain" class="art-sticker">DON’T<br> PANIC.</span>
     </template>
-    <template v-else-if="variant === 'mind-meld'">
-      <svg viewBox="0 0 240 160"><path d="M50 106V60c0-25 34-35 47-12 15-23 49-13 49 12v46c0 25-35 35-49 12-14 23-47 13-47-12Z" fill="currentColor" opacity=".23" /><path d="M105 106V60c0-25 34-35 47-12 15-23 49-13 49 12v46c0 25-35 35-49 12-14 23-47 13-47-12Z" stroke="currentColor" stroke-width="3" /><path d="M82 72h20m-10-10v20m63-9 10 10 10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg>
-    </template>
-    <template v-else>
-      <svg viewBox="0 0 240 160"><circle cx="120" cy="80" r="16" fill="currentColor" /><g stroke="currentColor" stroke-width="3" fill="none"><path d="M88 51a43 43 0 0 0 0 58m64-58a43 43 0 0 1 0 58M71 34a67 67 0 0 0 0 92m98-92a67 67 0 0 1 0 92M54 17a91 91 0 0 0 0 126m132-126a91 91 0 0 1 0 126" /></g></svg>
+    <template v-else-if="variant === 'battleship'">
+      <div class="naval-cover"><div class="cover-rings"/><div class="cover-carrier"><NavalShip kind="carrier"/></div><div class="cover-warship"><NavalShip kind="battleship"/></div><div class="cover-sub"><NavalShip kind="submarine"/></div><span class="cover-crosshair">⌖</span></div>
     </template>
   </div>
 </template>
+<style scoped>
+.naval-cover { position: relative; width: 100%; height: 100%; min-height: 100%; overflow: hidden; background: radial-gradient(ellipse at 30% 0%,#4d9d9c,transparent 70%),linear-gradient(145deg,#185467,#06283d); }
+.cover-rings { position: absolute; inset: -100px; background: repeating-radial-gradient(ellipse at 40% 40%,transparent 0 30px,#b7f5eb20 31px 32px,transparent 34px 65px); transform: rotate(-15deg); }
+.cover-carrier { position: absolute; width: 73%; top: 18%; left: 8%; transform: rotate(-25deg); }.cover-warship { position: absolute; width: 60%; top: 53%; left: 25%; transform: rotate(-25deg); }.cover-sub { position: absolute; width: 31%; top: 70%; left: 5%; transform: rotate(-25deg); opacity: .7; }.cover-crosshair { position: absolute; right: 12%; top: 16%; font-size: 70px; color: #f4d39a88; }
+</style>

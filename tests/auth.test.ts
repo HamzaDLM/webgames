@@ -5,13 +5,14 @@ import { checkPlayerLogin, revokePlayerLogin } from '../server/utils/player-auth
 import { createRoomService } from '../server/utils/rooms.ts'
 
 const hamza = identifyGooglePlayer({ sub: 'google-hamza', email: 'hamzadellam@gmail.com', email_verified: true })!
-const chae = identifyGooglePlayer({ sub: 'google-chae', email: 'chae@gmail.com', email_verified: true })!
+const chae = identifyGooglePlayer({ sub: 'google-chae', email: 'chaewon.lee.19@gmail.com', email_verified: true })!
 
 test('only the two verified Google accounts are admitted with assigned names', () => {
   assert.equal(hamza.name, 'Hamza')
   assert.equal(chae.name, 'Chae')
   for (const profile of [
     { sub: 'other', email: 'other@gmail.com', email_verified: true },
+    { sub: 'old-chae', email: 'chae@gmail.com', email_verified: true },
     { sub: 'other', email: hamza.email, email_verified: false },
     { sub: 'other', email: hamza.email, email_verified: 'true' },
     { email: hamza.email, email_verified: true },
@@ -38,4 +39,16 @@ test('names and seats follow accounts, and another device resumes the same playe
   assert.equal(service.arrive(undefined, hamza).token, second.token)
   assert.throws(() => service.assertIdentity(first.token, hamza), { statusCode: 401 })
   service.assertIdentity(first.token, chae)
+})
+
+test('production rejects development identities even with a valid session shape', () => {
+  const previous = process.env.NODE_ENV
+  try {
+    process.env.NODE_ENV = 'production'
+    assert.throws(() => checkPlayerLogin({ user: { ...hamza, subject: 'dev:1' }, expiresAt: Date.now() + 60_000, loginId: 'dev-test' }), { statusCode: 401 })
+    assert.equal(checkPlayerLogin({ user: hamza, expiresAt: Date.now() + 60_000, loginId: 'google-test' }).name, 'Hamza')
+  } finally {
+    if (previous === undefined) delete process.env.NODE_ENV
+    else process.env.NODE_ENV = previous
+  }
 })

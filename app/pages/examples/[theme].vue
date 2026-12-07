@@ -5,7 +5,7 @@ const theme = computed(() => {
   if (value !== 'arcade' && value !== 'console' && value !== 'terminal') throw createError({ statusCode: 404, statusMessage: 'Design direction not found' })
   return value
 })
-useHead({ title: () => `${theme.value[0]!.toUpperCase()}${theme.value.slice(1)} — Common Room design` })
+useHead({ title: () => `${theme.value[0]!.toUpperCase()}${theme.value.slice(1)} — 둘이서 design` })
 </script>
 
 <template><LobbyHome :theme="theme" /></template>

@@ -1,10 +1,16 @@
-# Common Room
+# 둘이서
 
-A personal, two-player game hub built as **one Nuxt application** with Vue, TypeScript, Pinia, and Tailwind CSS. The selected style is the dark arcade theme. The home shows the logo, Hamza and Chae’s live player icons, game boxes, and Add to Home Screen. Defusal Protocol and Dual Pac-Man are playable in solo testing and two-player co-op.
+A personal, two-player game hub built as **one Nuxt application** with Vue, TypeScript, Pinia, and Tailwind CSS. The selected style is the dark arcade theme. The home shows the logo, Hamza and Chae’s live player icons, game boxes, and Add to Home Screen. Defusal Protocol, Dual Pac-Man and Battleship are playable in solo testing and two-player co-op.
 
 ## Production deployment
 
 Use the included multi-stage Dockerfile on Coolify. See [DEPLOYMENT.md](DEPLOYMENT.md) for the exact application settings, runtime secrets, Google callback, health checks and post-deployment checks. Run one instance; redeployments reset active games.
+
+## Local test login
+
+With `npm run dev`, the login page offers **Play as Hamza** and **Play as Chae**. No Google credentials are needed for these local test sessions. Use separate browser profiles or an incognito window for two players; tabs in one profile share an identity. Sign out to switch players.
+
+The test-login handler is registered only in Nitro development mode and is absent from production builds. Production also rejects development identities. The development server is accessible on your LAN, so anyone who can reach that development server can use these test buttons; run the production image on Coolify.
 
 ## Set up Google sign-in
 
@@ -15,7 +21,7 @@ Use the included multi-stage Dockerfile on Coolify. See [DEPLOYMENT.md](DEPLOYME
 
 For deployment, set the same environment variables on the server; production does not load `.env` automatically. Keep `NUXT_APP_SECRET` stable across restarts. Login lasts up to 30 days, subject to browser cookie retention. Sign-out revocation is in memory in this single-process app; rotating the secret invalidates all cookies if needed. No Google access/refresh tokens are retained in the session.
 
-The app remains locked until credentials are configured. Validate the real Google redirect and both accounts after setup; automated tests cover application access rules without contacting Google. Reference: [Nuxt Auth Utils configuration](https://nuxt.com/modules/auth-utils).
+Production remains locked until credentials are configured. Validate the real Google redirect and both accounts after setup; automated tests cover application access rules without contacting Google. Reference: [Nuxt Auth Utils configuration](https://nuxt.com/modules/auth-utils).
 
 ## Run on your laptop
 
@@ -55,6 +61,14 @@ Panel changes are queued internally and apply after a committed action, never on
 An original Web Audio soundtrack adds low suspense music and ticking that speeds up with 60, 30 and 10 seconds left. Tap once on the bomb screen to unlock phone audio; the speaker button enables/mutes it and remembers your mute preference. Audio stops when the game ends, the page is hidden, or you leave. It uses no downloaded audio assets.
 
 Replays preserve the seed, device clues, and initial puzzle configuration while issuing a new match ID. Results expose the seed; active expert views never receive it, the bomb layout, device clues, or private memory questions.
+
+## Play Battleship
+
+Choose **Battleship**, then start the game. With two connected players this is a private head-to-head battle; alone, you face Captain Nemo. Place five ships (lengths 5, 4, 3, 3 and 2) on a 10×10 sea. Choose a ship and tap its stern location, rotate it, or shuffle the fleet. Ships may touch but cannot overlap. Tap **Start** beside Exit to lock the fleet. Both players deploy independently.
+
+Once both fleets are deployed, players alternate one shot each, including after hits. Tap an enemy square to fire immediately. Misses shade the entire square. Hits burn, misses splash, and sunk ships become visible wrecks. Sink all five ships to win. Portrait phones switch between enemy waters and your own fleet; landscape and larger screens show both. Boards fit the available viewport against a dark background. Enemy positions stay server-side until sunk or the battle ends. The solo opponent hunts from public shot results without inspecting hidden ships.
+
+Disconnects pause firing until the player reconnects. Deliberately leaving ends the battle for both players. Finished battles support rematches and a return to the shared lobby. Animations respect reduced-motion settings. Game state remains in memory, like the other games.
 
 ## Play Dual Pac-Man
 
@@ -100,7 +114,7 @@ One running Nuxt server owns temporary rooms in memory. HTTP POST requests submi
 
 Dual Pac-Man also uses the existing transport. The server advances a shared simulation every 160 ms, broadcasts changed snapshots, and receives sequenced direction intents through POST. Client input is coalesced while a request is in flight. Ghosts move more slowly than players. Repeated subscribers cannot accelerate the simulation. There is no client prediction; responsiveness depends on network latency.
 
-The site has one shared room with fixed account seats: Hamza is seat 1 and Chae is seat 2. Google OAuth uses Nuxt Auth Utils and sealed HttpOnly sessions. Only verified `hamzadellam@gmail.com` and `chae@gmail.com` profiles are allowed; Google subject IDs bind accounts to players, and server-assigned names override Google profile names. Every lobby read, action and SSE connection checks authentication and seat ownership. Live streams stop when the login expires or is signed out. The allowlist is server-only in `server/utils/allowed-players.ts`. No database is required. Room tokens never appear in snapshots.
+The site has one shared room with fixed account seats: Hamza is seat 1 and Chae is seat 2. Google OAuth uses Nuxt Auth Utils and sealed HttpOnly sessions. Only verified `hamzadellam@gmail.com` and `chaewon.lee.19@gmail.com` profiles are allowed; Google subject IDs bind accounts to players, and server-assigned names override Google profile names. Every lobby read, action and SSE connection checks authentication and seat ownership. Live streams stop when the login expires or is signed out. The allowlist is server-only in `server/utils/allowed-players.ts`. No database is required. Room tokens never appear in snapshots.
 
 This is convenience access for a personal site, not authentication: anyone who can reach the website can claim an available seat. Before public hosting, add a separate one-time device sign-in or private network access if access must stay limited to the two of you.
 
@@ -134,4 +148,4 @@ Tests cover automatic seating, remembered sessions, capacity, reconnect grace, s
 
 The dark arcade direction is selected. The home has no hero, taglines, information block, game descriptions, or design-picker navigation. Two side-by-side player boxes brighten when connected and gray out while waiting; game settings open from the selected game. The two unused themes remain as earlier design references.
 
-`Common Room` and the future-game names are working names. See [NOTES.md](NOTES.md) for the requirements, current single-configuration decision, and earlier design notes.
+The app is named `둘이서`. See [NOTES.md](NOTES.md) for the requirements, current single-configuration decision, and earlier design notes.

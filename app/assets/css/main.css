@@ -310,11 +310,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (max-width: 600px) {
   .simple-home .site-header { min-height: 88px; }
   .game-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .game-boxes > .featured-game { grid-column: 1 / -1; }
-  .simple-home .game-art { height: 190px; }
+  .simple-home .game-art { height: auto; aspect-ratio: 1.15; }
   .simple-home .art-compact { height: 100px; }
   .simple-home .art-compact svg { width: 140px; height: 100px; }
-  .simple-home .game-details { padding: 18px; }
+  .simple-home .game-details { padding: 12px; }
+  .simple-home .game-box-title { font-size: clamp(16px, 4vw, 21px); min-height: 2.4em; overflow-wrap: anywhere; }
+  .simple-home .game-button { padding: 10px 6px; gap: 5px; font-size: 12px; }
+  .simple-home .game-button svg { flex-shrink: 0; }
 }
 
 /* Defusal Protocol: a compact instrument panel, designed for portrait touch. */
@@ -439,3 +441,29 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .player-seat.online .seat-avatar { color: var(--accent); }
 .player-seat.online .seat-presence { background: var(--accent); }
 @media (max-width: 400px) { .player-seats { gap: 28px; }.player-seat { gap: 9px; } }
+
+/* The dinosaur-cat palette for the shared home and sign-in screens. */
+.app-shell.theme-arcade, .app-dialog.theme-arcade {
+  --page: #141a16; --surface: #1e2820; --surface-raised: #2b372c;
+  --line: #3a493a; --ink: #fff8ee; --muted: #b0bba9;
+  --accent: #ff963b; --accent-ink: #382510;
+  --art-bg: #dce8c8; --art-ink: #345b32; --art-tint: #f2f7e9;
+  color-scheme: dark;
+}
+.app-shell.theme-arcade { background: var(--page); }
+.brand-icon { width: 48px; height: 48px; flex-shrink: 0; object-fit: cover; border-radius: 14px; }
+.app-shell .brand { line-height: 1.2; letter-spacing: -.04em; }
+.app-shell.theme-arcade .brand { color: #b4d99a; }
+.app-shell.theme-arcade .featured-game { box-shadow: 0 4px 16px #00000026; }
+.app-shell.theme-arcade .game-button { background: var(--accent); color: var(--accent-ink); }
+.app-shell.theme-arcade .game-button:hover:not(:disabled) { background: #ffa553; }
+.app-shell.theme-arcade .game-button:disabled { background: #2b372c; color: #a4af9d; }
+.app-shell.theme-arcade .game-selected { border-color: #8eba70; }
+.app-shell.theme-arcade .player-seat.online .seat-avatar { color: #9dc981; }
+.app-shell.theme-arcade .player-seat.online .seat-presence { background: #9dc981; }
+.app-shell.theme-arcade .player-seat:nth-child(2).online .seat-avatar { color: #ffad68; }
+.app-shell.theme-arcade .simple-footer .footer-link { color: #ffb77b; }
+.app-shell.theme-arcade :focus-visible, .app-dialog.theme-arcade :focus-visible { outline-color: #9dc981; }
+.app-shell.theme-arcade .form-error, .app-dialog.theme-arcade .form-error { color: #ffc0a7; background: #39261f; border-color: #79513e; }
+.app-dialog.theme-arcade::backdrop { background: #1d321bc4; }
+@media (max-width: 600px) { .brand-icon { width: 42px; height: 42px; border-radius: 12px; } }

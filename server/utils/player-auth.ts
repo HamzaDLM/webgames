@@ -8,7 +8,7 @@ export function checkPlayerLogin(session: Partial<PlayerLogin>): PlayerIdentity 
   const now = Date.now()
   for (const [id, expiry] of revoked) if (expiry <= now) revoked.delete(id)
   const player = identifyGooglePlayer({ sub: session.user?.subject, email: session.user?.email, email_verified: true })
-  if (!player || !session.loginId || !session.expiresAt || session.expiresAt <= now || revoked.has(session.loginId)) {
+  if (!player || (process.env.NODE_ENV === 'production' && player.subject.startsWith('dev:')) || !session.loginId || !session.expiresAt || session.expiresAt <= now || revoked.has(session.loginId)) {
     throw createError({ statusCode: 401, statusMessage: 'Please sign in again.' })
   }
   return player

@@ -1,4 +1,4 @@
-# Deploy Common Room on Coolify
+# Deploy 둘이서 on Coolify
 
 ## Application settings
 
@@ -42,7 +42,7 @@ The production startup script exits with a clear configuration error if required
 In Google Auth Platform, create a **Web application** OAuth client and add the exact callback above as an **Authorized redirect URI**. While Google's consent app is in Testing, add both accounts as test users:
 
 - `hamzadellam@gmail.com` → **Hamza**, seat 1
-- `chae@gmail.com` → **Chae**, seat 2
+- `chaewon.lee.19@gmail.com` → **Chae**, seat 2
 
 The app's own server allowlist rejects other accounts regardless of Google's audience settings. No Google API beyond sign-in is required. After changing environment variables, redeploy so the new process receives them.
 

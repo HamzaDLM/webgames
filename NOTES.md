@@ -423,7 +423,7 @@ The bomb game and Dual Pac-Man are implemented; the second game requirements are
 
 ### Google authentication — current decision
 
-- Allow only verified Google accounts `hamzadellam@gmail.com` → Hamza and `chae@gmail.com` → Chae. Google subject IDs bind the room identity; client-supplied names and old seat cookies cannot impersonate the other account.
+- Allow only verified Google accounts `hamzadellam@gmail.com` → Hamza and `chaewon.lee.19@gmail.com` → Chae. Google subject IDs bind the room identity; client-supplied names and old seat cookies cannot impersonate the other account.
 - Nuxt Auth Utils OAuth and sealed HttpOnly cookies; remember a login for 30 days. No user database or separate service. Sign out revokes the login and stops its live streams. Revocation is held in the same single server process as game state; a server restart clears that revocation list. Rotate the app secret to invalidate all existing logins.
 - Authentication and seat ownership are checked on all lobby APIs and SSE. Page middleware sends visitors to a compact Google sign-in page. Static game artwork and downloadable manuals contain no personal game state and remain public assets.
 - OAuth client credentials and a stable app secret are deployment configuration, never frontend values. Use the README setup instructions and `.env.example`. Real Google login requires the owner’s OAuth client; the repository contains no credentials.
@@ -435,3 +435,24 @@ The bomb game and Dual Pac-Man are implemented; the second game requirements are
 - Runtime Google credentials and stable app secret; startup validates required settings and HTTPS callback.
 - Public health endpoint and Node-based Docker health check; no database or volume.
 - One replica only; deploy outside active matches. See DEPLOYMENT.md for configuration and verification.
+
+
+### Battleship — implemented
+
+- Removed Mind Meld and Signal Lost placeholders. Home now offers three playable games.
+- Private two-player Battleship, plus a solo Captain Nemo opponent. Five ships, 10×10 sea, independent placement, rotate/shuffle, alternating shots, sinking, victory, rematch and return flow.
+- Server validates placement, turns, stale actions, duplicates, membership and disconnects. Snapshots expose only your fleet, shots, and sunk enemy ships (all revealed on completion).
+- Original vector carrier, warships and submarine; animated blue ocean, warm targeting, fire/smoke hit effects, splash/ripple misses, darkened wrecks. Phone sea tabs and desktop side-by-side boards. Reduced motion supported.
+- Tests cover complete battles, solo play, fleet secrecy, invalid actions and room integration. Scene placement/targeting checked in browser at phone and desktop sizes using a temporary isolated visual fixture; fixture removed after checking.
+
+
+### Battleship layout refinement
+
+- Full-height responsive play area, including two boards in phone landscape; dark surroundings and restrained serif headings.
+- Removed slogans, ship sizes, placement explanations and invalid-placement banners. Invalid placement stays highlighted on the board.
+- Start sits beside Exit. Tapping enemy water fires immediately; no target-confirmation step. Misses tint their entire square.
+- Browser checks: 844×390 landscape and 390×844 portrait fit without page scrolling; actual solo shot verified via an isolated development server.
+
+- App name: **둘이서**. Used for the visible brand, browser titles, and installed home-screen name.
+
+- English/Korean language choice beside Sign out; saved per device in a one-year preference cookie and applied to home, login, dialogs, game controls, and the default PDF manual language. Player identities and puzzle rule codes stay unchanged.
