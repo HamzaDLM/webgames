@@ -1,0 +1,17 @@
+node_modules/
+.nuxt/
+.output/
+.data/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+
+# Generated documents and previews (deployable PDFs live in public/manuals/)
+output/
+tmp/
+
+# Local agent workspace metadata
+.agents/
+.codex/

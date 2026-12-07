@@ -1,0 +1,14 @@
+node_modules
+.nuxt
+.output
+.git
+.agents
+.codex
+.env
+.env.*
+*.log
+tmp
+output
+README.md
+NOTES.md
+.DS_Store
