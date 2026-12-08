@@ -53,10 +53,10 @@ export interface BombEvent {
   moduleId: string | null
   text: string
 }
-export interface BombView {
+export interface BombOperatorView {
   id: string
   stage: number
-  role: BombRole
+  role: Exclude<BombRole, 'expert'>
   status: 'active' | 'won' | 'lost'
   lossReason: 'time' | 'strikes' | null
   startedAt: number
@@ -75,3 +75,27 @@ export interface BombView {
   pendingShift: { after: number; retune: boolean } | null
   seed: number | null
 }
+
+export interface BombExpertView {
+  id: string
+  stage: number
+  role: 'expert'
+  status: 'active' | 'finished'
+  lossReason: null
+  startedAt: null
+  deadline: null
+  endedAt: null
+  serverNow: number
+  durationSeconds: null
+  strikes: null
+  strikeLimit: null
+  totalModules: null
+  solvedModules: null
+  device: null
+  modules: BombModule[]
+  layout: string[]
+  events: BombEvent[]
+  pendingShift: null
+  seed: null
+}
+export type BombView = BombOperatorView | BombExpertView

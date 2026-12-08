@@ -10,7 +10,16 @@ export interface PlayerView {
   connected: boolean
 }
 
+export interface ChatMessage {
+  id: number
+  seat: 1 | 2
+  name: string
+  text: string
+  sentAt: number
+}
+
 export interface LobbyView {
+  messages: ChatMessage[]
   code: string
   revision: number
   hostId: string
@@ -24,6 +33,7 @@ export interface LobbyView {
 }
 
 export type LobbyAction =
+  | { type: 'chat'; text: string }
   | { type: 'ready'; ready: boolean }
   | { type: 'select'; game: 'defusal' | 'dual-pacman' | 'battleship' }
   | { type: 'stage'; stage: number }

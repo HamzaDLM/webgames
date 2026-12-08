@@ -6,7 +6,7 @@ import type { BattleshipCommand, Ship } from '../shared/types/battleship.ts'
 import { createRoomService } from '../server/utils/rooms.ts'
 const fixed: Ship[] = FLEET.map((ship, i) => ({ id: ship.id, x: 0, y: i * 2, vertical: false }))
 function game() {
-  const state = createBattleship([{ id: 'a', name: 'Hamza' }, { id: 'b', name: 'Chae' }])
+  const state = createBattleship([{ id: 'a', name: 'Hamza' }, { id: 'b', name: 'Chaewon' }])
   for (const id of ['a','b']) applyBattleshipCommand(state, id, { type: 'battleship', move: 'deploy', matchId: state.id, revision: 0, fleet: fixed }, ['a','b'])
   state.turn = 'a'
   return state

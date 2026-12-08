@@ -1,6 +1,6 @@
 export const allowedPlayers = [
   { email: 'hamzadellam@gmail.com', name: 'Hamza', seat: 1 as const },
-  { email: 'chaewon.lee.19@gmail.com', name: 'Chae', seat: 2 as const },
+  { email: 'chaewon.lee.19@gmail.com', name: 'Chaewon', seat: 2 as const },
 ]
 
 export interface PlayerIdentity {

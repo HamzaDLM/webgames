@@ -4,7 +4,7 @@ import { BOMB_STAGE } from '../../shared/bomb-rules.ts'
 import { applyPacmanCommand, createPacman, pacmanView, tickPacman, type PacmanState } from './pacman.ts'
 import { randomBytes } from 'node:crypto'
 import { MIN_PLAYERS_TO_SELECT, ROOM_CAPACITY } from '../../shared/games.ts'
-import type { LobbyAction, LobbyView, PlayerView } from '../../shared/types/lobby.ts'
+import type { ChatMessage, LobbyAction, LobbyView, PlayerView } from '../../shared/types/lobby.ts'
 import { applyBombCommand, bombView, createBomb, tickBomb } from './bomb.ts'
 import type { BombState } from './bomb.ts'
 
@@ -19,9 +19,12 @@ export class RoomError extends Error {
 interface Player extends PlayerView {
   token: string
   subject?: string
+  lastChatAt?: number
   lastSeen: number
 }
 interface Room {
+  messages: ChatMessage[]
+  nextMessageId: number
   code: string
   players: Player[]
   hostId: string
@@ -95,6 +98,7 @@ export function createRoomService(now: () => number = Date.now) {
   function view(token: string): LobbyView {
     const { room, player } = resolve(token)
     return {
+      messages: room.messages.map(message => ({ ...message })),
       code: room.code, revision: room.revision, hostId: room.hostId, selfId: player.id,
       players: room.players.map(({ id, seat, name, ready, connected }) => ({ id, seat, name, ready, connected })),
       selectedGame: room.selectedGame, stage: room.stage,
@@ -116,6 +120,7 @@ export function createRoomService(now: () => number = Date.now) {
     const previousRoom = token ? sessions.get(token) : undefined
     const previousPlayer = previousRoom?.players.find(p => p.token === token)
     if (previousRoom && previousPlayer && token) {
+      if (identity && previousPlayer.name !== identity.name) { previousPlayer.name = identity.name; publish(previousRoom) }
       previousPlayer.lastSeen = now()
       if (!previousPlayer.connected) { previousPlayer.connected = true; publish(previousRoom) }
       return { token, lobby: view(token) }
@@ -123,7 +128,7 @@ export function createRoomService(now: () => number = Date.now) {
     let room = rooms.values().next().value as Room | undefined
     if (!room) {
       // A fresh ID lets clients distinguish this room from one lost on server restart.
-      room = { code: randomBytes(8).toString('hex'), players: [], hostId: '', selectedGame: null, stage: BOMB_STAGE.level, revision: 0, touched: now(), match: null, pacman: null, battleship: null }
+      room = { messages: [], nextMessageId: 1, code: randomBytes(8).toString('hex'), players: [], hostId: '', selectedGame: null, stage: BOMB_STAGE.level, revision: 0, touched: now(), match: null, pacman: null, battleship: null }
       rooms.set(room.code, room)
     }
     const expired = room.players.filter(p => !p.connected && now() - p.lastSeen > reconnectWindow)
@@ -150,7 +155,13 @@ export function createRoomService(now: () => number = Date.now) {
     const action = input as LobbyAction
     player.lastSeen = now()
     if ((room.match?.status === 'active' || room.pacman?.status === 'active' || (room.battleship && room.battleship.status !== 'finished')) && ['select', 'stage', 'start', 'ready'].includes(action.type)) return fail(409, 'Finish or leave the current game first.')
-    if (action.type === 'leave') {
+    if (action.type === 'chat') {
+      if (typeof action.text !== 'string' || !action.text.trim() || action.text.length > 500) return fail(400, 'Write a message of 1–500 characters.')
+      if (player.lastChatAt !== undefined && now() - player.lastChatAt < 500) return fail(429, 'Please wait a moment before sending again.')
+      player.lastChatAt = now()
+      room.messages.push({ id: room.nextMessageId++, seat: player.seat, name: player.name, text: action.text.trim(), sentAt: now() })
+      if (room.messages.length > 50) room.messages.shift()
+    } else if (action.type === 'leave') {
       if (room.battleship) { room.battleship = null; room.players.forEach(p => { p.ready = false }) }
       sessions.delete(token)
       streams.delete(token)

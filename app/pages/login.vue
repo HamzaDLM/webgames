@@ -17,7 +17,7 @@ async function devLogin(seat: 1 | 2) {
   }
 }
 const message = computed(() => route.query.reason === 'denied'
-  ? t('This room is just for Hamza and Chae. Try your invited Google account.')
+  ? t('This room is just for Hamza and Chaewon. Try your invited Google account.')
   : route.query.reason ? t('Sign-in didn’t finish. Please try again.') : '')
 </script>
 
@@ -34,7 +34,7 @@ const message = computed(() => route.query.reason === 'denied'
       <div v-if="development" class="dev-logins">
         <p class="small-note">{{ t('Local testing') }}</p>
         <button class="button button-secondary" :disabled="signingIn" @click="devLogin(1)">{{ t('Play as Hamza') }}</button>
-        <button class="button button-secondary" :disabled="signingIn" @click="devLogin(2)">{{ t('Play as Chae') }}</button>
+        <button class="button button-secondary" :disabled="signingIn" @click="devLogin(2)">{{ t('Play as Chaewon') }}</button>
         <p v-if="loginError" class="small-note" role="alert">{{ loginError }}</p>
       </div>
       <p v-if="message" class="small-note" role="alert">{{ message }}</p>

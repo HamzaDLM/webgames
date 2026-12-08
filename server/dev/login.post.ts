@@ -8,7 +8,7 @@ export default defineEventHandler(async (event) => {
   guardMutation(event)
   const body = await readBody(event)
   const player = allowedPlayers.find(player => player.seat === body?.seat)
-  if (!player) throw createError({ statusCode: 400, statusMessage: 'Choose Hamza or Chae.' })
+  if (!player) throw createError({ statusCode: 400, statusMessage: 'Choose Hamza or Chaewon.' })
   await clearUserSession(event)
   deleteCookie(event, sessionCookie, { path: '/' })
   await replaceUserSession(event, {

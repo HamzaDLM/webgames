@@ -9,7 +9,7 @@ const chae = identifyGooglePlayer({ sub: 'google-chae', email: 'chaewon.lee.19@g
 
 test('only the two verified Google accounts are admitted with assigned names', () => {
   assert.equal(hamza.name, 'Hamza')
-  assert.equal(chae.name, 'Chae')
+  assert.equal(chae.name, 'Chaewon')
   for (const profile of [
     { sub: 'other', email: 'other@gmail.com', email_verified: true },
     { sub: 'old-chae', email: 'chae@gmail.com', email_verified: true },
@@ -34,7 +34,7 @@ test('names and seats follow accounts, and another device resumes the same playe
   assert.equal(first.lobby.players[0]!.seat, 2)
   const second = service.arrive(first.token, hamza)
   assert.notEqual(first.token, second.token, 'switching accounts must ignore the old seat cookie')
-  assert.deepEqual(second.lobby.players.map(player => player.name), ['Hamza', 'Chae'])
+  assert.deepEqual(second.lobby.players.map(player => player.name), ['Hamza', 'Chaewon'])
   assert.equal(service.arrive(undefined, chae).lobby.selfId, first.lobby.selfId)
   assert.equal(service.arrive(undefined, hamza).token, second.token)
   assert.throws(() => service.assertIdentity(first.token, hamza), { statusCode: 401 })

@@ -42,7 +42,7 @@ The production startup script exits with a clear configuration error if required
 In Google Auth Platform, create a **Web application** OAuth client and add the exact callback above as an **Authorized redirect URI**. While Google's consent app is in Testing, add both accounts as test users:
 
 - `hamzadellam@gmail.com` → **Hamza**, seat 1
-- `chaewon.lee.19@gmail.com` → **Chae**, seat 2
+- `chaewon.lee.19@gmail.com` → **Chaewon**, seat 2
 
 The app's own server allowlist rejects other accounts regardless of Google's audience settings. No Google API beyond sign-in is required. After changing environment variables, redeploy so the new process receives them.
 
@@ -64,7 +64,7 @@ Authentication cookies last up to 30 days and survive restarts if the secret rem
 
 1. Confirm the container is healthy and `https://YOUR-HOST/api/health` returns `{"status":"ok"}`.
 2. Open the home page: it should redirect to Google sign-in. Unauthenticated `/api/lobby` and `/api/lobby/events` should return 401.
-3. Sign in as each account on separate devices. Verify Hamza and Chae appear, presence updates live, and a game starts.
+3. Sign in as each account on separate devices. Verify Hamza and Chaewon appear, presence updates live, and a game starts.
 4. Sign out on one device; its live connection must close. An unrelated Google account must be denied.
 5. Test the manual links, phone audio after a tap, and Add to Home Screen from Safari on the final HTTPS domain.
 

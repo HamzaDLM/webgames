@@ -284,3 +284,29 @@ test('late joins wait until a solo bomb ends; retry reproduces it with a new mat
   assert.deepEqual(replay.device, first.device)
   off()
 })
+
+
+test('manual readers receive no timing, strikes, progress, feedback or final outcome', () => {
+  const bomb = createBomb(10, 'operator', false, 1000, 42)
+  const before = bombView(bomb, 'expert', 1000)
+  bomb.strikes = 2
+  bomb.modules[0]!.visible.solved = true
+  bomb.events.push({ id: 999, at: 1000, kind: 'solved', moduleId: 'A1', text: 'Secret progress' })
+  bomb.pendingShift = { after: 5000, retune: true }
+  assert.deepEqual(bombView(bomb, 'expert', 1000), before)
+  const operator = bombView(bomb, 'defuser', 1000)
+  assert.equal(operator.strikes, 2)
+  assert.equal(operator.solvedModules, 1)
+  assert.equal(operator.deadline, bomb.deadline)
+  for (const status of ['won', 'lost'] as const) {
+    bomb.status = status
+    bomb.lossReason = status === 'lost' ? 'strikes' : null
+    bomb.endedAt = 2000
+    const expert = bombView(bomb, 'expert', 2000)
+    assert.equal(expert.status, 'finished')
+    for (const key of ['deadline', 'startedAt', 'endedAt', 'durationSeconds', 'strikes', 'strikeLimit', 'solvedModules', 'totalModules', 'lossReason', 'seed', 'pendingShift', 'device'] as const) assert.equal(expert[key], null, key)
+    assert.deepEqual(expert.events, [])
+    assert.deepEqual(expert.modules, [])
+    assert.deepEqual(expert.layout, [])
+  }
+})

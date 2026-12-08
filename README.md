@@ -1,6 +1,6 @@
 # 둘이서
 
-A personal, two-player game hub built as **one Nuxt application** with Vue, TypeScript, Pinia, and Tailwind CSS. The selected style is the dark arcade theme. The home shows the logo, Hamza and Chae’s live player icons, game boxes, and Add to Home Screen. Defusal Protocol, Dual Pac-Man and Battleship are playable in solo testing and two-player co-op.
+A personal, two-player game hub built as **one Nuxt application** with Vue, TypeScript, Pinia, and Tailwind CSS. The selected style is the dark arcade theme. The home shows the logo, Hamza and Chaewon’s live player icons, game boxes, and Add to Home Screen. Defusal Protocol, Dual Pac-Man and Battleship are playable in solo testing and two-player co-op.
 
 ## Production deployment
 
@@ -8,7 +8,7 @@ Use the included multi-stage Dockerfile on Coolify. See [DEPLOYMENT.md](DEPLOYME
 
 ## Local test login
 
-With `npm run dev`, the login page offers **Play as Hamza** and **Play as Chae**. No Google credentials are needed for these local test sessions. Use separate browser profiles or an incognito window for two players; tabs in one profile share an identity. Sign out to switch players.
+With `npm run dev`, the login page offers **Play as Hamza** and **Play as Chaewon**. No Google credentials are needed for these local test sessions. Use separate browser profiles or an incognito window for two players; tabs in one profile share an identity. Sign out to switch players.
 
 The test-login handler is registered only in Nitro development mode and is absent from production builds. Production also rejects development identities. The development server is accessible on your LAN, so anyone who can reach that development server can use these test buttons; run the production image on Coolify.
 
@@ -17,7 +17,7 @@ The test-login handler is registered only in Nitro development mode and is absen
 1. In [Google Auth Platform](https://console.cloud.google.com/auth/overview), create/select a project and configure the app’s branding and audience. While the app is in Testing, add both allowed addresses as test users.
 2. Create an OAuth client of type **Web application**. Register `http://localhost:3000/auth/google` as an authorized redirect URI for laptop development. For phone access, use a stable HTTPS domain or tunnel and register `https://YOUR-HOST/auth/google` instead. A phone cannot use the laptop’s `localhost`, and Google does not accept a normal LAN HTTP IP callback.
 3. Copy `.env.example` to `.env`. Fill in the client ID, client secret, and the exact callback URL. Generate `NUXT_APP_SECRET` locally with `openssl rand -base64 32`. Keep these values private; never commit `.env` or paste secrets into chat.
-4. Restart `npm run dev`, open the same configured host, and choose **Continue with Google**. Hamza and Chae sign in with their respective allowed accounts. Everyone else is denied by the server, independently of Google’s Testing audience.
+4. Restart `npm run dev`, open the same configured host, and choose **Continue with Google**. Hamza and Chaewon sign in with their respective allowed accounts. Everyone else is denied by the server, independently of Google’s Testing audience.
 
 For deployment, set the same environment variables on the server; production does not load `.env` automatically. Keep `NUXT_APP_SECRET` stable across restarts. Login lasts up to 30 days, subject to browser cookie retention. Sign-out revocation is in memory in this single-process app; rotating the secret invalidates all cookies if needed. No Google access/refresh tokens are retained in the session.
 
@@ -32,7 +32,7 @@ npm install
 npm run dev
 ```
 
-Open **http://localhost:3000/** for the selected home. Sign in with an allowed Google account to enter the shared room as **Hamza** or **Chae**. The first sign-in requires Google OAuth setup below; there is no anonymous bypass. Devices remember sign-in for up to 30 days. Earlier design explorations remain available at `/examples`:
+Open **http://localhost:3000/** for the selected home. Sign in with an allowed Google account to enter the shared room as **Hamza** or **Chaewon**. The first sign-in requires Google OAuth setup below; there is no anonymous bypass. Devices remember sign-in for up to 30 days. Earlier design explorations remain available at `/examples`:
 
 - `/examples/arcade` — charcoal, lime, playful shapes.
 - `/examples/console` — light surfaces, blue accents, crisp panels.
@@ -114,7 +114,7 @@ One running Nuxt server owns temporary rooms in memory. HTTP POST requests submi
 
 Dual Pac-Man also uses the existing transport. The server advances a shared simulation every 160 ms, broadcasts changed snapshots, and receives sequenced direction intents through POST. Client input is coalesced while a request is in flight. Ghosts move more slowly than players. Repeated subscribers cannot accelerate the simulation. There is no client prediction; responsiveness depends on network latency.
 
-The site has one shared room with fixed account seats: Hamza is seat 1 and Chae is seat 2. Google OAuth uses Nuxt Auth Utils and sealed HttpOnly sessions. Only verified `hamzadellam@gmail.com` and `chaewon.lee.19@gmail.com` profiles are allowed; Google subject IDs bind accounts to players, and server-assigned names override Google profile names. Every lobby read, action and SSE connection checks authentication and seat ownership. Live streams stop when the login expires or is signed out. The allowlist is server-only in `server/utils/allowed-players.ts`. No database is required. Room tokens never appear in snapshots.
+The site has one shared room with fixed account seats: Hamza is seat 1 and Chaewon is seat 2. Google OAuth uses Nuxt Auth Utils and sealed HttpOnly sessions. Only verified `hamzadellam@gmail.com` and `chaewon.lee.19@gmail.com` profiles are allowed; Google subject IDs bind accounts to players, and server-assigned names override Google profile names. Every lobby read, action and SSE connection checks authentication and seat ownership. Live streams stop when the login expires or is signed out. The allowlist is server-only in `server/utils/allowed-players.ts`. No database is required. Room tokens never appear in snapshots.
 
 This is convenience access for a personal site, not authentication: anyone who can reach the website can claim an available seat. Before public hosting, add a separate one-time device sign-in or private network access if access must stay limited to the two of you.
 
@@ -149,3 +149,7 @@ Tests cover automatic seating, remembered sessions, capacity, reconnect grace, s
 The dark arcade direction is selected. The home has no hero, taglines, information block, game descriptions, or design-picker navigation. Two side-by-side player boxes brighten when connected and gray out while waiting; game settings open from the selected game. The two unused themes remain as earlier design references.
 
 The app is named `둘이서`. See [NOTES.md](NOTES.md) for the requirements, current single-configuration decision, and earlier design notes.
+
+### Room chat
+
+The floating chat button is available in the lobby and during games. Messages are delivered over the existing authenticated SSE room connection, with an unread badge and English/Korean controls. The server assigns sender names and keeps the latest 50 messages (500 characters each) in memory. Messages disappear when the room expires or the server restarts; no database is used.

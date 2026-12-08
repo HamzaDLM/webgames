@@ -7,4 +7,5 @@ useHead(() => ({ htmlAttrs: { lang: language.value } }))
 <template>
   <NuxtRouteAnnouncer />
   <NuxtPage />
+  <RoomChat />
 </template>

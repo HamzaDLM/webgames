@@ -33,7 +33,7 @@ function steer(direction: Direction) {
   void lobby.steer(direction)
 }
 function keyboard(event: KeyboardEvent) {
-  if (event.ctrlKey || event.metaKey || event.altKey || showExit.value || (event.target as HTMLElement)?.closest('input, textarea, select')) return
+  if (event.ctrlKey || event.metaKey || event.altKey || showExit.value || (event.target as HTMLElement)?.closest('input, textarea, select, dialog')) return
   const mapping: Record<string, Direction> = { ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down', ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right' }
   const direction = mapping[event.key] ?? mapping[event.key.toLowerCase()]
   if (direction) { event.preventDefault(); if (!event.repeat) steer(direction) }

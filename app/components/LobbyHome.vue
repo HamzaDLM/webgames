@@ -69,7 +69,7 @@ onMounted(() => { void lobby.restore() })
         <div class="player-seats" role="status" aria-live="polite" :aria-label="t('Players')">
           <div v-for="entry in seats" :key="entry.seat" class="player-seat" :class="{ online: entry.player?.connected && lobby.connection === 'live' }">
             <span class="seat-avatar" aria-hidden="true"><AppIcon name="user" :size="28" /><i class="seat-presence" /></span>
-            <div><strong>{{ entry.player?.name ?? (entry.seat === 1 ? 'Hamza' : 'Chae') }}</strong><span>{{ entry.player?.connected && lobby.connection === 'live' ? entry.player.id === lobby.room?.selfId ? t('You') : t('Connected') : t('Waiting…') }}</span></div>
+            <div><strong>{{ entry.player?.name ?? (entry.seat === 1 ? 'Hamza' : 'Chaewon') }}</strong><span>{{ entry.player?.connected && lobby.connection === 'live' ? entry.player.id === lobby.room?.selfId ? t('You') : t('Connected') : t('Waiting…') }}</span></div>
           </div>
         </div>
         <p v-if="lobby.error && !dialog" class="small-note mb-4" role="status">{{ t(lobby.error) }}</p>

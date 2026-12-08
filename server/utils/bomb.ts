@@ -222,15 +222,20 @@ export function applyBombCommand(bomb: BombState, command: BombCommand, now: num
 }
 
 export function bombView(bomb: BombState, role: BombRole, now: number): BombView {
-  const showPanels = role !== 'expert'
+  if (role === 'expert') return {
+    id: bomb.id, stage: bomb.stage, role, status: bomb.status === 'active' ? 'active' : 'finished',
+    lossReason: null, startedAt: null, deadline: null, endedAt: null, serverNow: now,
+    durationSeconds: null, strikes: null, strikeLimit: null, totalModules: null, solvedModules: null,
+    device: null, modules: [], layout: [], events: [], pendingShift: null, seed: null,
+  }
   return {
     id: bomb.id, stage: bomb.stage, role, status: bomb.status, lossReason: bomb.lossReason,
     startedAt: bomb.startedAt, deadline: bomb.deadline, endedAt: bomb.endedAt,
     serverNow: now, durationSeconds: bomb.durationSeconds, strikes: bomb.strikes, strikeLimit: 3,
     totalModules: bomb.modules.length, solvedModules: bomb.modules.filter(m => m.visible.solved).length,
-    device: showPanels ? { ...bomb.device } : null,
-    modules: showPanels ? structuredClone(bomb.modules.map(m => m.visible)) : [],
-    layout: showPanels ? [...bomb.layout] : [], events: bomb.events.map(e => ({ ...e })),
+    device: { ...bomb.device },
+    modules: structuredClone(bomb.modules.map(m => m.visible)),
+    layout: [...bomb.layout], events: bomb.events.map(e => ({ ...e })),
     pendingShift: bomb.pendingShift ? { ...bomb.pendingShift } : null,
     seed: bomb.status === 'active' ? null : bomb.seed,
   }

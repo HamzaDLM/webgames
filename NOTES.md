@@ -9,7 +9,7 @@ Status: working requirements, updated December 6, 2026. Defusal Protocol and Dua
 - Build a mobile-first website using Vue.js.
 - The website hosts multiple games, starting with a cooperative bomb-defusal game inspired by the communication and reasoning premise of *Keep Talking and Nobody Explodes*.
 - Opening the website automatically enters one shared two-person room **before choosing a game**. Google sign-in is required once per remembered device. No create/join buttons, room codes, or room passwords.
-- The first page shows **Hamza | Chae** user icons. A connected player’s box is highlighted; an absent player’s box is gray and says Waiting. Solo testing remains enabled, so game selection currently works with one player.
+- The first page shows **Hamza | Chaewon** user icons. A connected player’s box is highlighted; an absent player’s box is gray and says Waiting. Solo testing remains enabled, so game selection currently works with one player.
 - Game selection becomes available once enough players have joined the lobby.
 - In the bomb game, one player is the defuser; other players consult a separate expert manual and communicate instructions.
 - Puzzle positions and attributes randomize for each new bomb.
@@ -26,13 +26,13 @@ Everything labeled “proposed” below is a starting point for discussion.
 
 Proposed flow:
 
-`Open home → Google sign-in → fixed Hamza / Chae seats → game selection → game setup → match → results → same shared room`
+`Open home → Google sign-in → fixed Hamza / Chaewon seats → game selection → game setup → match → results → same shared room`
 
 The home and lobby share one responsive screen: game cards remain visible while the browser automatically connects. A player must belong to a lobby to select or launch a game.
 
 ### Home and lobby requirements
 
-- Assign Hamza to seat 1 and Chae to seat 2 using verified Google accounts; multiple devices for one account count as one player.
+- Assign Hamza to seat 1 and Chaewon to seat 2 using verified Google accounts; multiple devices for one account count as one player.
 - Show two compact player boxes above the games. Mark the current browser with “You” and the other connected participant with “Connected”.
 - Remember the browser with a persistent HttpOnly cookie; repeated tabs/refreshes do not consume additional seats.
 - Reserve disconnected seats for 45 seconds. New-device reclamation issues a fresh identity and cancels any previous match; reconnecting the original session preserves its role.
@@ -423,7 +423,7 @@ The bomb game and Dual Pac-Man are implemented; the second game requirements are
 
 ### Google authentication — current decision
 
-- Allow only verified Google accounts `hamzadellam@gmail.com` → Hamza and `chaewon.lee.19@gmail.com` → Chae. Google subject IDs bind the room identity; client-supplied names and old seat cookies cannot impersonate the other account.
+- Allow only verified Google accounts `hamzadellam@gmail.com` → Hamza and `chaewon.lee.19@gmail.com` → Chaewon. Google subject IDs bind the room identity; client-supplied names and old seat cookies cannot impersonate the other account.
 - Nuxt Auth Utils OAuth and sealed HttpOnly cookies; remember a login for 30 days. No user database or separate service. Sign out revokes the login and stops its live streams. Revocation is held in the same single server process as game state; a server restart clears that revocation list. Rotate the app secret to invalidate all existing logins.
 - Authentication and seat ownership are checked on all lobby APIs and SSE. Page middleware sends visitors to a compact Google sign-in page. Static game artwork and downloadable manuals contain no personal game state and remain public assets.
 - OAuth client credentials and a stable app secret are deployment configuration, never frontend values. Use the README setup instructions and `.env.example`. Real Google login requires the owner’s OAuth client; the repository contains no credentials.
@@ -456,3 +456,7 @@ The bomb game and Dual Pac-Man are implemented; the second game requirements are
 - App name: **둘이서**. Used for the visible brand, browser titles, and installed home-screen name.
 
 - English/Korean language choice beside Sign out; saved per device in a one-year preference cookie and applied to home, login, dialogs, game controls, and the default PDF manual language. Player identities and puzzle rule codes stay unchanged.
+
+- Chaewon is the display name for seat 2. A bottom-right chat button opens a modal throughout the signed-in app, with unread messages, live SSE delivery, localized controls, and temporary room history (latest 50 messages, maximum 500 characters each).
+
+- Defusal expert view shows only the manual, without timer, strikes, solved panels, answer feedback, countdown audio, or win/loss results. Server snapshots redact those fields and events; a neutral finished state only enables readiness for the next round.

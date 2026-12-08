@@ -32,13 +32,13 @@ const focused = computed(() => match.value?.modules.find(panel => panel.id === s
 const ordered = computed(() => layout.value.map(id => match.value?.modules.find(panel => panel.id === id)).filter((panel): panel is BombModule => !!panel))
 const secondsLeft = computed(() => {
   const bomb = match.value
-  if (!bomb) return 0
+  if (!bomb || bomb.role === 'expert') return 0
   const time = bomb.endedAt ?? clock.value + offset.value
   return Math.max(0, Math.ceil((bomb.deadline - time) / 1000))
 })
 const timer = computed(() => `${String(Math.floor(secondsLeft.value / 60)).padStart(2, '0')}:${String(secondsLeft.value % 60).padStart(2, '0')}`)
-const active = computed(() => match.value?.status === 'active' && secondsLeft.value > 0)
-const sound = useBombAudio(active, () => match.value ? (match.value.deadline - Date.now() - offset.value) / 1000 : 0)
+const active = computed(() => match.value?.role !== 'expert' && match.value?.status === 'active' && secondsLeft.value > 0)
+const sound = useBombAudio(active, () => match.value && match.value.role !== 'expert' ? (match.value.deadline - Date.now() - offset.value) / 1000 : 0)
 const canOperate = computed(() => active.value && match.value?.role !== 'expert' && lobby.connection === 'live' && !lobby.busy)
 const readyForReplay = computed(() => lobby.isHost && lobby.connection === 'live' && !lobby.busy && (lobby.connectedPlayers.length === 1 || lobby.connectedPlayers.every(player => player.ready)))
 function dependency(panel: BombModule) { return match.value?.modules.find(module => module.id === panel.dependencyId) }
@@ -73,7 +73,7 @@ watch(() => match.value?.layout.join(','), syncLayout, { immediate: true })
 watch(() => match.value?.id, () => { detonating.value = false; if (detonationTimer) clearTimeout(detonationTimer); successPulse.value = 0; successAnimating.value = false; successMessage.value = ''; if (successTimer) clearTimeout(successTimer); strikePulse.value = 0; strikeAnimating.value = false; if (strikeTimer) clearTimeout(strikeTimer); selectedId.value = null; showManual.value = false; showExit.value = false; syncLayout() })
 watch(() => [match.value?.id, match.value?.strikes] as const, ([id, strikes], [previousId, previousStrikes]) => {
   // React only to a new strike in this match, not initial load or a replay.
-  if (id && id === previousId && strikes !== undefined && previousStrikes !== undefined && strikes > previousStrikes) {
+  if (id && id === previousId && strikes != null && previousStrikes != null && strikes > previousStrikes) {
     successAnimating.value = false
     if (successTimer) clearTimeout(successTimer)
     strikePulse.value++
@@ -140,7 +140,12 @@ onBeforeUnmount(() => {
     <main v-if="match" class="bomb-wrap">
       <header class="bomb-heading"><div><h1>{{ t('Defusal Protocol') }}</h1></div><div class="bomb-header-actions"><button v-if="active" data-bomb-sound class="icon-button" :aria-label="t(sound.label.value)" :title="t(sound.label.value)" :aria-pressed="sound.playing.value" :disabled="sound.unavailable.value" @click="sound.toggle"><AppIcon :name="sound.playing.value ? 'sound' : 'sound-off'" /></button><button class="icon-button" :aria-label="lobby.isHost ? t('Return room to lobby') : t('Leave room')" @click="showExit = true"><AppIcon name="exit" /></button></div></header>
 
-      <section v-if="match.status !== 'lost' && (focused || match.role === 'expert' || match.status !== 'active')" class="bomb-hud" :class="{ danger: secondsLeft <= 60 && match.status === 'active' }" :aria-label="t('Bomb status')">
+      <section v-if="match.role === 'expert'" class="expert-view">
+        <BombManual />
+        <button v-if="match.status === 'finished'" class="button button-secondary mt-5" :disabled="lobby.busy" @click="lobby.act({ type: 'ready', ready: !lobby.self?.ready })">{{ lobby.self?.ready ? t('Ready for next bomb') : t('Ready up') }}</button>
+      </section>
+      <template v-else>
+      <section v-if="match.status !== 'lost' && (focused || match.status !== 'active')" class="bomb-hud" :class="{ danger: secondsLeft <= 60 && match.status === 'active' }" :aria-label="t('Bomb status')">
         <div><span class="hud-label">{{ t('TIME LEFT') }}</span><BombTimer :value="timer" /></div>
         <div class="hud-strikes"><span class="hud-label">{{ t('STRIKES') }}</span><span :aria-label="t('{count} of 3 strikes', { count: match.strikes })"><i v-for="strike in 3" :key="strike" :class="{ used: strike <= match.strikes }">×</i></span></div>
         <div class="hud-panels"><span class="hud-label">{{ t('SECURED') }}</span><strong>{{ match.solvedModules }}<span> / {{ match.totalModules }}</span></strong></div>
@@ -165,8 +170,6 @@ onBeforeUnmount(() => {
       </section>
 
       <template v-else>
-        <div v-if="match.role === 'expert'" class="expert-view"><div class="expert-caption"><AppIcon name="people" /><p>{{ t('You are the technical reader. Keep the case file open and coordinate with the defuser.') }}</p></div><BombManual /></div>
-        <template v-else>
           <div class="case-toolbar"><span>{{ focused ? t('MODULE INSPECTION') : t('TAP A MODULE TO INSPECT') }}</span><button v-if="match.role === 'solo'" class="manual-button" @click="showManual = true"><span aria-hidden="true">▤</span> {{ t('Manual') }}</button><span v-else class="small-note">{{ t('Your partner has the manual') }}</span></div>
           <div class="bomb-case" :class="{ inspecting: !!focused }">
             <div class="case-handle" aria-hidden="true" /><i class="case-screw screw-tl" aria-hidden="true" /><i class="case-screw screw-tr" aria-hidden="true" /><i class="case-screw screw-bl" aria-hidden="true" /><i class="case-screw screw-br" aria-hidden="true" />
@@ -195,14 +198,14 @@ onBeforeUnmount(() => {
           <div class="device-meta"><span class="serial-sticker"><small>{{ t('SERIAL NO.') }}</small><strong>{{ match.device?.serial }}</strong><i aria-hidden="true" /></span><span class="battery-pack" :aria-label="`${match.device?.batteries} batteries`"><i v-for="n in match.device?.batteries" :key="n" aria-hidden="true" /><span>{{ match.device?.batteries }} BAT</span></span></div>
           </div>
           <p v-if="!focused" class="rotate-hint">{{ t('↻ Rotate your phone for a wider view') }}</p>
-        </template>
         <p v-if="!secondsLeft" class="bomb-warning" role="status">{{ t('Time expired. Confirming result…') }}</p>
       </template>
 
+      </template>
     </main>
     <p v-else class="bomb-loading" role="status">{{ t('Connecting to bomb…') }}</p>
 
-    <AppDialog v-if="showManual" :title="t('Technical case file')" theme="defusal" @close="showManual = false"><p class="manual-clock mb-4">{{ timer }} <span>{{ t('· Timer running · {count} / 3 strikes', { count: match?.strikes ?? 0 }) }}</span></p><BombManual /></AppDialog>
+    <AppDialog v-if="showManual && match?.role !== 'expert'" :title="t('Technical case file')" theme="defusal" @close="showManual = false"><p class="manual-clock mb-4">{{ timer }} <span>{{ t('· Timer running · {count} / 3 strikes', { count: match?.strikes ?? 0 }) }}</span></p><BombManual /></AppDialog>
     <AppDialog v-if="showExit" :title="lobby.isHost ? t('Return to lobby?') : t('Leave room?')" @close="showExit = false"><p v-if="match?.status === 'active'" class="dialog-description mb-5">{{ lobby.isHost ? t('This ends the current bomb for both players.') : t('The defuser’s timer will continue.') }}</p><p v-if="lobby.error" class="form-error mb-4" role="alert">{{ t(lobby.error) }}</p><div class="grid grid-cols-2 gap-3"><button class="button button-secondary" :disabled="lobby.busy" @click="showExit = false">{{ t('Stay') }}</button><button class="button button-primary" :disabled="lobby.busy" @click="returnToLobby">{{ lobby.isHost ? t('Return to lobby') : t('Leave room') }}</button></div></AppDialog>
   </div>
 </template>

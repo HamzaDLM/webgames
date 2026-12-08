@@ -111,6 +111,10 @@ export const useLobbyStore = defineStore('lobby', () => {
     } catch (cause) { actionFailed(cause) }
     finally { busy.value = false }
   }
+  async function sendMessage(text: string) {
+    const snapshot = await $fetch<LobbyView>('/api/lobby', { method: 'POST', body: { type: 'chat', text } })
+    accept(snapshot)
+  }
   let pendingDirection: PacmanCommand | null = null
   let steering = false
   let sequence = Date.now()
@@ -132,5 +136,5 @@ export const useLobbyStore = defineStore('lobby', () => {
     } catch (cause) { pendingDirection = null; actionFailed(cause) }
     finally { steering = false }
   }
-  return { steer, room, connection, busy, error, self, connectedPlayers, isHost, canChoose, restore, refresh, act }
+  return { sendMessage, steer, room, connection, busy, error, self, connectedPlayers, isHost, canChoose, restore, refresh, act }
 })

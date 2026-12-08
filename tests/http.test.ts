@@ -20,7 +20,7 @@ test('real lobby HTTP handlers arm a bomb, isolate roles, accept defuser input, 
   app.use(h3.createRouter().post('/api/lobby', post).get('/api/lobby', get).get('/api/lobby/events', events))
   const fetch = h3.toWebHandler(app)
   let guestCookie: string | undefined
-  async function request(body?: unknown, cookie?: string, origin = 'http://game.test', account: string | null = cookie && cookie === guestCookie ? 'Chae' : 'Hamza') {
+  async function request(body?: unknown, cookie?: string, origin = 'http://game.test', account: string | null = cookie && cookie === guestCookie ? 'Chaewon' : 'Hamza') {
     return fetch(new Request('http://game.test/api/lobby', {
       method: body === undefined ? 'GET' : 'POST',
       headers: { host: 'game.test', origin, ...(account ? { 'x-test-account': account } : {}), ...(body === undefined ? {} : { 'content-type': 'application/json' }), ...(cookie ? { cookie } : {}) },
@@ -37,7 +37,7 @@ test('real lobby HTTP handlers arm a bomb, isolate roles, accept defuser input, 
   assert.equal(created.headers.get('cache-control'), 'no-store')
   const room = await created.json() as LobbyView
   assert.equal((await request({ mode: 'auto' }, undefined, 'http://game.test', null)).status, 401)
-  const joined = await request({ mode: 'auto' }, undefined, 'http://game.test', 'Chae')
+  const joined = await request({ mode: 'auto' }, undefined, 'http://game.test', 'Chaewon')
   assert.equal(joined.status, 200)
   guestCookie = joined.headers.get('set-cookie')!.split(';')[0]!
   const resumed = await request({ mode: 'auto' }, hostCookie)
@@ -47,7 +47,7 @@ test('real lobby HTTP handlers arm a bomb, isolate roles, accept defuser input, 
   assert.match(resumed.headers.get('set-cookie')!, /Max-Age=2592000/i)
   assert.equal((await request({ mode: 'auto' })).status, 200, 'a second device resumes the same account')
   assert.equal((await request(undefined, guestCookie, 'http://game.test', 'Hamza')).status, 401, 'another account’s seat cookie cannot be used')
-  assert.deepEqual(resumedRoom.players.map(player => player.name), ['Hamza', 'Chae'])
+  assert.deepEqual(resumedRoom.players.map(player => player.name), ['Hamza', 'Chaewon'])
   assert.equal((await request({ mode: 'auto' }, undefined, 'http://other.test')).status, 403)
   assert.equal((await request({ mode: 'create', name: 'unused', password: 'unused' })).status, 401)
   assert.equal((await request({ type: 'select', game: 'defusal' }, guestCookie)).status, 403)
@@ -63,7 +63,10 @@ test('real lobby HTTP handlers arm a bomb, isolate roles, accept defuser input, 
   const expert = await (await request(undefined, guestCookie)).json() as LobbyView
   assert.equal(expert.match!.role, 'expert')
   assert.equal(expert.match!.id, defuser.match!.id)
-  assert.equal(expert.match!.deadline, defuser.match!.deadline)
+  assert.equal(expert.match!.deadline, null)
+  assert.equal(expert.match!.strikes, null)
+  assert.equal(expert.match!.solvedModules, null)
+  assert.deepEqual(expert.match!.events, [])
   assert.deepEqual(expert.match!.modules, [])
   assert.equal(expert.match!.device, null)
   const wires = defuser.match!.modules.find(module => module.kind === 'wires')!
@@ -80,6 +83,10 @@ test('real lobby HTTP handlers arm a bomb, isolate roles, accept defuser input, 
   const state = await accepted.json() as LobbyView
   assert.equal(state.match!.solvedModules, 1)
   assert.equal(state.match!.strikes, 0)
+  const readerAfter = (await (await request(undefined, guestCookie)).json() as LobbyView).match!
+  assert.equal(readerAfter.solvedModules, null)
+  assert.equal(readerAfter.strikes, null)
+  assert.deepEqual(readerAfter.events, [])
   assert.equal((await request(action, hostCookie)).status, 200, 'a retried request is harmless')
   const returned = await request({ type: 'return' }, hostCookie)
   assert.equal(returned.status, 200)
